@@ -74,16 +74,19 @@ class writer {
         $num = 'text-align:right;';
         $start = $sheet['rtl'] ? 'text-align:right;' : 'text-align:left;';
 
+        $line = 'border-bottom:0.8pt solid #000;';
         $head = '<tr>'
-            . '<th width="6%" style="' . $num . 'border-bottom:0.8pt solid #000;"><b>' . get_string('number', 'gradeexport_gradesheet') . '</b></th>'
-            . '<th width="30%" style="' . $start . 'border-bottom:0.8pt solid #000;"><b>' . get_string('name') . '</b></th>';
+            . '<th width="6%" style="' . $num . $line . '"><b>' .
+            self::text(get_string('number', 'gradeexport_gradesheet')) . '</b></th>'
+            . '<th width="30%" style="' . $start . $line . '"><b>' . self::text(get_string('name')) . '</b></th>';
         if ($sheet['showidnumber']) {
             $head .= '<th width="12%" style="' . $start . 'border-bottom:0.8pt solid #000;"><b>' .
-                get_string('idnumber') . '</b></th>';
+                self::text(get_string('idnumber')) . '</b></th>';
         }
         foreach ($sheet['columns'] as $column) {
             $out = $column['max'] !== ''
-                ? '<br><span style="color:' . $grey . '">' . get_string('outof', 'gradeexport_gradesheet', $column['max']) . '</span>'
+                ? '<br><span style="color:' . $grey . '">' .
+                    self::text(get_string('outof', 'gradeexport_gradesheet', $column['max'])) . '</span>'
                 : '';
             $head .= '<th width="' . $each . '%" style="' . $num . 'border-bottom:0.8pt solid #000;"><b>' .
                 self::text($column['label']) . '</b>' . $out . '</th>';
@@ -94,7 +97,8 @@ class writer {
         foreach ($sheet['rows'] as $row) {
             $name = self::text($row['name']);
             if ($row['suspended']) {
-                $name .= ' <span style="color:' . $grey . '">(' . get_string('suspended', 'gradeexport_gradesheet') . ')</span>';
+                $name .= ' <span style="color:' . $grey . '">(' .
+                    self::text(get_string('suspended', 'gradeexport_gradesheet')) . ')</span>';
             }
             $body .= '<tr nobr="true">'
                 . '<td width="6%" style="' . $num . $rule . 'color:' . $grey . '">' . $row['number'] . '</td>'
@@ -110,14 +114,14 @@ class writer {
         if (!$sheet['rows']) {
             $span = 2 + ($sheet['showidnumber'] ? 1 : 0) + $count;
             $body .= '<tr><td colspan="' . $span . '" style="' . $start . 'color:' . $grey . '">' .
-                get_string('nostudents', 'gradeexport_gradesheet') . '</td></tr>';
+                self::text(get_string('nostudents', 'gradeexport_gradesheet')) . '</td></tr>';
         }
 
         $labels = [
-            'average' => get_string('average', 'gradeexport_gradesheet'),
-            'highest' => get_string('highest', 'gradeexport_gradesheet'),
-            'lowest' => get_string('lowest', 'gradeexport_gradesheet'),
-            'graded' => get_string('graded', 'gradeexport_gradesheet'),
+            'average' => self::text(get_string('average', 'gradeexport_gradesheet')),
+            'highest' => self::text(get_string('highest', 'gradeexport_gradesheet')),
+            'lowest' => self::text(get_string('lowest', 'gradeexport_gradesheet')),
+            'graded' => self::text(get_string('graded', 'gradeexport_gradesheet')),
         ];
         $first = true;
         foreach ($labels as $key => $label) {
@@ -145,21 +149,33 @@ class writer {
         if (!$sheet['signatures']) {
             return '';
         }
-        $perrow = min(3, count($sheet['signatures']));
-        $width = floor(100 / $perrow);
-        $line = '<br><br><span style="color:#5f5f5f">%s</span><br>__________________________________';
-        $cells = [];
-        foreach ($sheet['signatures'] as $label) {
-            $cells[] = '<td width="' . $width . '%"><b>' . self::text($label) . '</b>' .
-                sprintf($line, get_string('signername', 'gradeexport_gradesheet')) .
-                sprintf($line, get_string('signature', 'gradeexport_gradesheet')) .
-                sprintf($line, get_string('date')) . '</td>';
+        // One flat table: for each signer a label column and a line column, so every line starts and ends in
+        // the same place and each label sits on its line. Up to three signers side by side.
+        $html = '';
+        foreach (array_chunk($sheet['signatures'], 3) as $group) {
+            $label = floor(100 / 3 * 0.3);
+            $line = floor(100 / 3 * 0.6);
+            $gap = floor(100 / 3) - $label - $line;
+            $rows = '<tr>';
+            foreach ($group as $signer) {
+                $rows .= '<td colspan="2" width="' . ($label + $line) . '%"><b>' . self::text($signer) . '</b></td>' .
+                    '<td width="' . $gap . '%"></td>';
+            }
+            $rows .= '</tr>';
+            $fields = ['signername' => 'gradeexport_gradesheet', 'signature' => 'gradeexport_gradesheet', 'date' => ''];
+            foreach ($fields as $key => $component) {
+                $rows .= '<tr>';
+                foreach ($group as $signer) {
+                    $rows .= '<td width="' . $label . '%" style="color:#5f5f5f"><br>' .
+                        self::text(get_string($key, $component)) . '</td>' .
+                        '<td width="' . $line . '%" style="border-bottom:0.3pt solid #000"><br></td>' .
+                        '<td width="' . $gap . '%"></td>';
+                }
+                $rows .= '</tr>';
+            }
+            $html .= '<table cellpadding="3.5" cellspacing="0" nobr="true">' . $rows . '</table><br>';
         }
-        $rows = '';
-        foreach (array_chunk($cells, $perrow) as $chunk) {
-            $rows .= '<tr nobr="true">' . implode('', $chunk) . '</tr>';
-        }
-        return '<table cellpadding="6" cellspacing="0" nobr="true">' . $rows . '</table>';
+        return $html;
     }
 
     /**
@@ -188,13 +204,18 @@ class writer {
             '<span style="color:' . $grey . '">' . self::text($sheet['site']) . '</span><br>' .
             '<span style="font-size:16pt"><b>' . self::text($sheet['title']) . '</b></span><br>' .
             $where . '<br><span style="color:' . $grey . '">' .
-            get_string('printed', 'gradeexport_gradesheet', $sheet['printed']) . '</span><br>',
-            true, false, false, false, ''
+            self::text(get_string('printed', 'gradeexport_gradesheet', $sheet['printed'])) . '</span><br>',
+            true,
+            false,
+            false,
+            false,
+            ''
         );
         $pdf->writeHTML(self::table_html($sheet), true, false, false, false, '');
         if ($sheet['signatures']) {
             // Keep the signature boxes together: start a page when they would split.
-            if ($pdf->GetY() > $pdf->getPageHeight() - 70) {
+            $needed = 8 + 30 * (int)ceil(count($sheet['signatures']) / 3);
+            if ($pdf->GetY() + $needed > $pdf->getPageHeight() - 18) {
                 $pdf->AddPage();
             }
             $pdf->Ln(6);

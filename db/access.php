@@ -35,4 +35,14 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+    // Core's gradebook menu checks this for every export format; this format has no published downloads, so
+    // only managers get it, as with core's formats.
+    'gradeexport/gradesheet:publish' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_COURSE,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
 ];

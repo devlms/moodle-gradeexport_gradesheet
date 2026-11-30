@@ -110,8 +110,10 @@ final class sheet_test extends \advanced_testcase {
         $this->assertSame('Linear Algebra', $sheet['course']);
         $this->assertSame(['Essay 1', 'Final exam'], array_column($sheet['columns'], 'name'));
         $this->assertSame(['20.00', '100.00'], array_column($sheet['columns'], 'max'));
-        $this->assertSame(['Youssef Benali', 'Lucas Ferreira', 'Amina Odhiambo', 'Mei Tanaka'],
-            array_column($sheet['rows'], 'name'));
+        $this->assertSame(
+            ['Benali, Youssef', 'Ferreira, Lucas', 'Odhiambo, Amina', 'Tanaka, Mei'],
+            array_column($sheet['rows'], 'name')
+        );
         $this->assertSame([1, 2, 3, 4], array_column($sheet['rows'], 'number'));
         $amina = $sheet['rows'][2];
         $this->assertSame('S1001', $amina['idnumber']);
@@ -169,7 +171,7 @@ final class sheet_test extends \advanced_testcase {
         $this->getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $this->students['Lucas']->id]);
         $sheet = $this->sheet([], $group->id);
         $this->assertSame('Section B', $sheet['group']);
-        $this->assertSame(['Lucas Ferreira'], array_column($sheet['rows'], 'name'));
+        $this->assertSame(['Ferreira, Lucas'], array_column($sheet['rows'], 'name'));
         $this->assertSame('1 of 1', $sheet['summary']['graded'][0]);
     }
 
@@ -178,10 +180,14 @@ final class sheet_test extends \advanced_testcase {
         $this->course_with_marks();
         global $DB;
         $enrol = $DB->get_record('enrol', ['courseid' => $this->course->id, 'enrol' => 'manual']);
-        $DB->set_field('user_enrolments', 'status', ENROL_USER_SUSPENDED,
-            ['enrolid' => $enrol->id, 'userid' => $this->students['Youssef']->id]);
+        $DB->set_field(
+            'user_enrolments',
+            'status',
+            ENROL_USER_SUSPENDED,
+            ['enrolid' => $enrol->id, 'userid' => $this->students['Youssef']->id]
+        );
 
-        $this->assertNotContains('Youssef Benali', array_column($this->sheet()['rows'], 'name'));
+        $this->assertNotContains('Benali, Youssef', array_column($this->sheet()['rows'], 'name'));
         $rows = $this->sheet(['export_onlyactive' => 0])['rows'];
         $this->assertTrue($rows[0]['suspended']);
         $this->assertFalse($rows[1]['suspended']);

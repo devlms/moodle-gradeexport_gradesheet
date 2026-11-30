@@ -42,8 +42,12 @@ class export_form extends \grade_export_form {
         $fields = [
             $mform->createElement('header', 'sheet', get_string('sheetoptions', 'gradeexport_gradesheet')),
             $mform->createElement('text', 'sheettitle', get_string('sheettitle', 'gradeexport_gradesheet'), ['size' => 50]),
-            $mform->createElement('textarea', 'signatures', get_string('signatures', 'gradeexport_gradesheet'),
-                ['rows' => 3, 'cols' => 50]),
+            $mform->createElement(
+                'textarea',
+                'signatures',
+                get_string('signatures', 'gradeexport_gradesheet'),
+                ['rows' => 3, 'cols' => 50]
+            ),
         ];
         foreach ($fields as $field) {
             if ($before) {

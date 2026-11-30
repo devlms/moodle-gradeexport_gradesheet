@@ -35,9 +35,19 @@ require_capability('moodle/grade:export', $context);
 require_capability('gradeexport/gradesheet:view', $context);
 
 $actionbar = new \core_grades\output\export_action_bar($context, null, 'gradesheet');
-print_grade_page_head($course->id, 'export', 'gradesheet',
+print_grade_page_head(
+    $course->id,
+    'export',
+    'gradesheet',
     get_string('exportto', 'grades') . ' ' . get_string('pluginname', 'gradeexport_gradesheet'),
-    false, false, true, null, null, null, $actionbar);
+    false,
+    false,
+    true,
+    null,
+    null,
+    null,
+    $actionbar
+);
 export_verify_grades($course->id);
 
 $groupmode = groups_get_course_groupmode($course);
@@ -51,8 +61,10 @@ if ($groupmode == SEPARATEGROUPS && !$currentgroup && !has_capability('moodle/si
 echo html_writer::tag('p', get_string('intro', 'gradeexport_gradesheet'));
 groups_print_course_menu($course, 'index.php?id=' . $id);
 
-$form = new \gradeexport_gradesheet\form\export_form(new moodle_url('/grade/export/gradesheet/export.php'),
-    ['publishing' => false, 'simpleui' => true, 'multipledisplaytypes' => true]);
+$form = new \gradeexport_gradesheet\form\export_form(
+    new moodle_url('/grade/export/gradesheet/export.php'),
+    ['publishing' => false, 'simpleui' => true, 'multipledisplaytypes' => true]
+);
 $form->display();
 
 echo $OUTPUT->footer();

@@ -42,8 +42,9 @@ class document extends \pdf {
         $font = sheet::needs_arabic_font($this->footertext) ? 'freeserif' : 'freesans';
         $this->SetFont($font, '', 7.5);
         $this->Cell($half, 5, $this->footertext, 0, 0, $this->getRTL() ? 'R' : 'L');
-        $this->SetFont('freesans', '', 7.5);
-        $this->Cell($half, 5, get_string('page', 'gradeexport_gradesheet',
-            (object)['page' => $this->getAliasNumPage(), 'pages' => $this->getAliasNbPages()]), 0, 0, $this->getRTL() ? 'L' : 'R');
+        $page = get_string('page', 'gradeexport_gradesheet', (object)['page' => $this->getAliasNumPage(),
+            'pages' => $this->getAliasNbPages()]);
+        $this->SetFont(sheet::needs_arabic_font($page) ? 'freeserif' : 'freesans', '', 7.5);
+        $this->Cell($half, 5, $page, 0, 0, $this->getRTL() ? 'L' : 'R');
     }
 }

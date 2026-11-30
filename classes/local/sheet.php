@@ -81,7 +81,9 @@ class sheet {
             }
             $rows[] = [
                 'number' => count($rows) + 1,
-                'name' => fullname($user),
+                // Last name first, so the alphabetical order the sheet uses is visible on paper.
+                'name' => get_string('sortname', 'gradeexport_gradesheet', (object)['last' => $user->lastname,
+                    'first' => $user->firstname]),
                 'idnumber' => (string)$user->idnumber,
                 'cells' => $cells,
                 'suspended' => !empty($user->suspendedenrolment),
@@ -92,11 +94,19 @@ class sheet {
         $summary = ['average' => [], 'highest' => [], 'lowest' => [], 'graded' => []];
         foreach ($columns as $i => $column) {
             $values = $column['values'];
-            $summary['graded'][] = get_string('gradedcount', 'gradeexport_gradesheet',
-                (object)['graded' => count($values), 'total' => count($rows)]);
+            $summary['graded'][] = get_string(
+                'gradedcount',
+                'gradeexport_gradesheet',
+                (object)['graded' => count($values), 'total' => count($rows)]
+            );
             $show = $column['summable'] && $values;
-            $format = fn(float $value) => grade_format_gradevalue($value, $column['item'], true, $column['display'],
-                $export->decimalpoints);
+            $format = fn(float $value) => grade_format_gradevalue(
+                $value,
+                $column['item'],
+                true,
+                $column['display'],
+                $export->decimalpoints
+            );
             $summary['average'][] = $show ? $format(array_sum($values) / count($values)) : '';
             $summary['highest'][] = $show ? $format(max($values)) : '';
             $summary['lowest'][] = $show ? $format(min($values)) : '';
@@ -117,8 +127,10 @@ class sheet {
             'rows' => $rows,
             'showidnumber' => (bool)array_filter(array_column($rows, 'idnumber'), fn($v) => $v !== ''),
             'summary' => $summary,
-            'signatures' => array_values(array_filter(array_map('trim', explode("\n", $export->signatures)),
-                fn($line) => $line !== '')),
+            'signatures' => array_values(array_filter(
+                array_map('trim', explode("\n", $export->signatures)),
+                fn($line) => $line !== ''
+            )),
             'rtl' => right_to_left(),
         ];
     }

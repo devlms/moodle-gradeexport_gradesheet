@@ -42,8 +42,10 @@ if (groups_get_course_groupmode($course) == SEPARATEGROUPS && !has_capability('m
     }
 }
 
-$form = new \gradeexport_gradesheet\form\export_form(null,
-    ['publishing' => false, 'simpleui' => true, 'multipledisplaytypes' => true]);
+$form = new \gradeexport_gradesheet\form\export_form(
+    null,
+    ['publishing' => false, 'simpleui' => true, 'multipledisplaytypes' => true]
+);
 $data = $form->get_data();
 if (!$data) {
     redirect(new moodle_url('/grade/export/gradesheet/index.php', ['id' => $id]));
