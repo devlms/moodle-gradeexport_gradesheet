@@ -23,6 +23,8 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/grade/export/gradesheet/grade_export_gradesheet.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\gradeexport_gradesheet\local\sheet::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\grade_export_gradesheet::class)]
 /**
  * Tests for the grade sheet: what goes on the page.
  *

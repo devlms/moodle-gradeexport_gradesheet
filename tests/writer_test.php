@@ -18,6 +18,7 @@ namespace gradeexport_gradesheet;
 
 use gradeexport_gradesheet\local\writer;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\gradeexport_gradesheet\local\writer::class)]
 /**
  * Tests for the PDF layout.
  *
