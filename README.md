@@ -2,6 +2,8 @@
 
 A printable class grade sheet, ready to sign. Moodle exports grades to spreadsheets, but many schools still print the term's results, sign them and file them (the exam board sheet, the "procès-verbal"). This export makes that sheet in one click from the gradebook.
 
+![The export page: choose the columns, the title and who signs, then download the PDF.](docs/screenshots/form.png)
+
 ## What is on the sheet
 
 - One row per student, in last-name order, with their ID number when students have one.
